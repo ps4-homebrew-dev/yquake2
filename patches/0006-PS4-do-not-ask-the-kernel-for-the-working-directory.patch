@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 25f6893bdb8e7a2c97ab00aebc9fd1ad5a6b82d1 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?John=20T=C3=B6rnblom?= <john.tornblom@gmail.com>
 Date: Mon, 16 Nov 2026 22:15:00 +0000
-Subject: [PATCH 7/7] PS4: do not ask the kernel for the working directory
+Subject: [PATCH 6/6] PS4: do not ask the kernel for the working directory
 
 The game resolves its search paths with realpath(), which (for a
 relative path) calls getcwd(), which is the kernel's __getcwd,
@@ -46,7 +46,7 @@ index d28e83b..0085dbf 100644
 +	}
 +#endif
  	char *converted = realpath(in, NULL);
-
+ 
  	if (converted == NULL)
 @@ -840,6 +850,14 @@ Sys_LoadLibrary(const char *path, const char *sym, void **handle)
  void
@@ -94,7 +94,8 @@ index 1cc28f6..c4fd077 100644
  		strcpy(datadir, ".");
 +#endif
  	}
-
+ 
  #ifdef _WIN32
---
+-- 
 2.43.0
+

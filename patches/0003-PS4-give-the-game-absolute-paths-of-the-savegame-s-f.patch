@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 109fb028bb68934fbd46085ff49c5c146947667d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?John=20T=C3=B6rnblom?= <john.tornblom@gmail.com>
 Date: Mon, 16 Nov 2026 09:51:28 +0000
-Subject: [PATCH 4/6] PS4: give the game absolute paths of the savegame's files
+Subject: [PATCH 3/6] PS4: give the game absolute paths of the savegame's files
 
 The server changes to the savegame's folder and has the game read and
 write "game.ssv" and the levels there by name. On the PS4, in the
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01EVpxQnEDpmH9ifdSUZDpqm
  1 file changed, 26 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/sv_save.c b/src/server/sv_save.c
-index 71323554..234ca8e2 100644
+index 7132355..234ca8e 100644
 --- a/src/server/sv_save.c
 +++ b/src/server/sv_save.c
 @@ -31,6 +31,22 @@ void CM_ReadPortalState(fileHandle_t f);

@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 898197d526388fe712eb0cde2062b7625b697404 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?John=20T=C3=B6rnblom?= <john.tornblom@gmail.com>
 Date: Mon, 16 Nov 2026 10:59:29 +0000
-Subject: [PATCH 3/6] Add a PS4 (Orbis) build
+Subject: [PATCH 2/6] Add a PS4 (Orbis) build
 
 A build with the ps4-homebrew-dev SDK (ORBIS, __ORBIS__) makes the
 programs of a PS4 package: stuff/cmake/modules/PS4.cmake. The PS4 build
@@ -12,18 +12,17 @@ renderers next to it, and baseq2/ with the game and the game data.
 The client is SDL_main(): SDL2main (from pkg-config's SDL2 libraries) has
 main(), and sets the XDG base directories up in the title's download data
 (/download0, 512 MiB), where the config and the savegames are, in
-/download0/.data/YamagiQ2. Mesa's shader cache is there too, and is held
-to 128 MiB. The game runs as whichever user the system starts it as.
+/download0/.data/YamagiQ2; Mesa's shader cache is there too. The game
+runs as whichever user the system starts it as.
 
 The SDK's libraries are static. Only the client links SDL2, with
 -rdynamic; the renderers and the game are shared objects, converted with
 orbis-elf2self --main to use the client's SDL2 and C library. So the
 renderers do not link SDL2, and may have undefined symbols. A shared
 object converted that way gets the client's symbol for any that it exports
-itself, and the PS4's compiler exports every symbol by default, whatever
--fvisibility says: the renderers and the game would share the client's
-Com_Printf(), hunk and more. -fno-visibility-from-dllstorageclass makes
--fvisibility=hidden work as on other systems.
+itself, so the renderers and the game must not export the client's
+Com_Printf(), hunk and more: -fvisibility=hidden, which the SDK's compiler
+honours as on other systems, keeps them to what they mean to export.
 
 The client's folder is SDL_GetBasePath(): the kernel's path of the
 executable need not be one that the game sees.
@@ -38,34 +37,19 @@ flag.
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01EVpxQnEDpmH9ifdSUZDpqm
 ---
- CMakeLists.txt                  | 22 +++++++++++++++++++++-
+ CMakeLists.txt                  | 14 +++++++++++++-
  src/backends/generic/misc.c     | 14 ++++++++++++++
- src/backends/unix/main.c        | 14 +++++++++++++-
+ src/backends/unix/main.c        |  8 +++++++-
  src/backends/unix/shared/hunk.c |  4 +++-
  stuff/cmake/modules/PS4.cmake   | 30 ++++++++++++++++++++++++++++++
- 5 files changed, 81 insertions(+), 3 deletions(-)
+ 5 files changed, 67 insertions(+), 3 deletions(-)
  create mode 100644 stuff/cmake/modules/PS4.cmake
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 777107ab..212c15e5 100644
+index b0b7503..fe9883e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -47,6 +47,14 @@ else() # GCC/clang/mingw
- #  -fvisibility=hidden	-> Force defaultsymbol visibility to hidden
- set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -fno-strict-aliasing -fwrapv -fvisibility=hidden")
- 
-+# The PS4's compiler gives symbols the visibility of their DLL storage class,
-+# which is the default one for those that have none, whatever -fvisibility
-+# says. The renderers and the game must not export the functions and
-+# variables that the client has too: they would get the client's.
-+if(ORBIS)
-+	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fno-visibility-from-dllstorageclass")
-+endif()
-+
- # Use -O2 as maximum optimization level. -O3 has it's problems with yquake2.
- string(REPLACE "-O3" "-O2" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
- endif() # MSVC'S else-case
-@@ -189,6 +197,12 @@ endif()
+@@ -189,6 +189,12 @@ endif()
  if (SDL3_SUPPORT)
  	find_package(SDL3 REQUIRED)
  	add_definitions(-DUSE_SDL3)
@@ -78,7 +62,7 @@ index 777107ab..212c15e5 100644
  else()
  	find_package(SDL2 REQUIRED)
  	list(APPEND yquake2IncludeDirectories "${SDL2_INCLUDE_DIR}/..")
-@@ -278,7 +292,8 @@ else()
+@@ -274,7 +280,8 @@ else()
  	endif()
  endif()
  
@@ -88,7 +72,7 @@ index 777107ab..212c15e5 100644
  	list(APPEND yquake2LinkerFlags "-Wl,--no-undefined")
  endif()
  
-@@ -896,3 +911,8 @@ if(SDL3_SUPPORT)
+@@ -892,3 +899,8 @@ if(SDL3_SUPPORT)
  endif()
  
  endif()
@@ -98,7 +82,7 @@ index 777107ab..212c15e5 100644
 +	include(PS4)
 +endif()
 diff --git a/src/backends/generic/misc.c b/src/backends/generic/misc.c
-index d9acea5a..1352f330 100644
+index d9acea5..1352f33 100644
 --- a/src/backends/generic/misc.c
 +++ b/src/backends/generic/misc.c
 @@ -50,6 +50,10 @@
@@ -130,7 +114,7 @@ index d9acea5a..1352f330 100644
  
  	// all the platforms that have /proc/$pid/exe or similar that symlink the
 diff --git a/src/backends/unix/main.c b/src/backends/unix/main.c
-index 2bbf07da..5a6690df 100644
+index 2bbf07d..0caed3b 100644
 --- a/src/backends/unix/main.c
 +++ b/src/backends/unix/main.c
 @@ -36,6 +36,12 @@
@@ -155,21 +139,8 @@ index 2bbf07da..5a6690df 100644
  	/* Prevent running Quake II as root. Only very mad
  	   minded or stupid people even think about it. :) */
  	if (getuid() == 0)
-@@ -138,6 +144,12 @@ main(int argc, char **argv)
- 	// enforce C locale
- 	setenv("LC_ALL", "C", 1);
- 
-+#ifdef __ORBIS__
-+	// Mesa's shader cache is in the title's download data, with the
-+	// config and the savegames, and may grow to 1 GiB by default.
-+	setenv("MESA_SHADER_CACHE_MAX_SIZE", "128M", 0);
-+#endif
-+
- 	/// Do not delay reads on stdin
- 	if (fcntl(fileno(stdin), F_SETFL, fcntl(fileno(stdin), F_GETFL, NULL) | FNDELAY))
- 	{
 diff --git a/src/backends/unix/shared/hunk.c b/src/backends/unix/shared/hunk.c
-index eebb49ca..baf4bc95 100644
+index eebb49c..baf4bc9 100644
 --- a/src/backends/unix/shared/hunk.c
 +++ b/src/backends/unix/shared/hunk.c
 @@ -61,7 +61,9 @@ Hunk_Begin(int maxsize)
@@ -185,7 +156,7 @@ index eebb49ca..baf4bc95 100644
  
 diff --git a/stuff/cmake/modules/PS4.cmake b/stuff/cmake/modules/PS4.cmake
 new file mode 100644
-index 00000000..0040d1f2
+index 0000000..14225ed
 --- /dev/null
 +++ b/stuff/cmake/modules/PS4.cmake
 @@ -0,0 +1,30 @@
@@ -200,9 +171,9 @@ index 00000000..0040d1f2
 +# SDL2 and the C library's static part: it is linked with -rdynamic, and
 +# the renderers and the game, which are shared objects, are converted with
 +# orbis-elf2self --main, to use the client's. They get the client's symbol
-+# for any that they export too, so they are built to export what Yamagi
-+# Quake II means them to and no more (-fno-visibility-from-dllstorageclass,
-+# in CMakeLists.txt).
++# for any that they export too, so they export what Yamagi Quake II means
++# them to and no more: -fvisibility=hidden, which the SDK's compiler honours
++# as on other systems.
 +#
 +# This builds the programs. The PS4 build script converts them and makes
 +# the package, which is laid out like a Yamagi Quake II installation.

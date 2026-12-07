@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From bc9467dea6e7189c76e2e54361e5ed73ab1572a5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?John=20T=C3=B6rnblom?= <john.tornblom@gmail.com>
 Date: Mon, 16 Nov 2026 10:09:01 +0000
-Subject: [PATCH 6/6] PS4: game data in add-on content
+Subject: [PATCH 5/6] PS4: game data in add-on content
 
 The add-on content installed for the title (packages of category "ac"
 with its title id) is mounted when the filesystem is set up, as
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01EVpxQnEDpmH9ifdSUZDpqm
  3 files changed, 112 insertions(+)
 
 diff --git a/src/backends/unix/system.c b/src/backends/unix/system.c
-index cc26aa78..d28e83b3 100644
+index cc26aa7..d28e83b 100644
 --- a/src/backends/unix/system.c
 +++ b/src/backends/unix/system.c
 @@ -616,6 +616,95 @@ Sys_GetHomeDir()
@@ -120,7 +120,7 @@ index cc26aa78..d28e83b3 100644
  Sys_Remove(const char *path)
  {
 diff --git a/src/common/filesystem.c b/src/common/filesystem.c
-index 133d5fae..1cc28f66 100644
+index 133d5fa..1cc28f6 100644
 --- a/src/common/filesystem.c
 +++ b/src/common/filesystem.c
 @@ -2209,6 +2209,24 @@ FS_BuildRawPath(void)
@@ -149,7 +149,7 @@ index 133d5fae..1cc28f66 100644
  	// libraries are loaded from it.
  	const char *binarydir = Sys_GetBinaryDir();
 diff --git a/src/common/header/common.h b/src/common/header/common.h
-index 6a6f2cd2..df1e7b90 100644
+index 6a6f2cd..df1e7b9 100644
 --- a/src/common/header/common.h
 +++ b/src/common/header/common.h
 @@ -846,6 +846,11 @@ YQ2_ATTR_NORETURN void Sys_Error(const char *error, ...);

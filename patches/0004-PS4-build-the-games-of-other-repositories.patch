@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 3465d7b2e66288d49accc00709322e7f71b86955 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?John=20T=C3=B6rnblom?= <john.tornblom@gmail.com>
 Date: Mon, 16 Nov 2026 10:59:29 +0000
-Subject: [PATCH 5/6] PS4: build the games of other repositories
+Subject: [PATCH 4/6] PS4: build the games of other repositories
 
 The mission packs' games (xatrix, rogue) are in repositories of their
 own. They are shared objects converted against the client, as the game
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01EVpxQnEDpmH9ifdSUZDpqm
  1 file changed, 18 insertions(+)
 
 diff --git a/stuff/cmake/modules/PS4.cmake b/stuff/cmake/modules/PS4.cmake
-index 0040d1f2..5d0c44d4 100644
+index 14225ed..b2cb886 100644
 --- a/stuff/cmake/modules/PS4.cmake
 +++ b/stuff/cmake/modules/PS4.cmake
 @@ -28,3 +28,21 @@ foreach(module ref_gl1 ref_gl3 ref_gles1 ref_gles3 ref_soft)

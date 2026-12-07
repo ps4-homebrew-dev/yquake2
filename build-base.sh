@@ -167,6 +167,5 @@ fi
            "${APP0}/sce_sys/param.sfo" || exit 1
 
 cd "${APP0}" || exit 1
-mapfile -t FILES < <(find . -type f | sed 's|^\./||' | LC_ALL=C sort)
-"${MKGP4}" -c "${CONTENT_ID}" -o quake2.gp4 "${FILES[@]}" || exit 1
+"${MKGP4}" -c "${CONTENT_ID}" -o quake2.gp4 . || exit 1
 "${MKPKG}" -o "${SCRIPT_DIR}" quake2.gp4 || exit 1

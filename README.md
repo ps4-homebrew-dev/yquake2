@@ -23,9 +23,8 @@ pack), builds it all and leaves the pkg next to `build.sh`. Set
 `YQUAKE2_VER` to build another Yamagi Quake II tag or revision (the patches
 may need updating for it).
 
-The first two patches fix upstream problems that the port runs into (a
-libc with `backtrace()` but no `<execinfo.h>`, no `$HOME`); the others add
-the PS4 build.
+The first patch fixes an upstream problem that the port runs into (no
+`$HOME`); the others add the PS4 build.
 
 ## Usage
 - The package has the demo's game data. The full game, the soundtrack and
